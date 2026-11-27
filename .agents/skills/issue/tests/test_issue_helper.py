@@ -55,6 +55,32 @@ def test_duplicate_requires_exact_id(monkeypatch, capsys):
     assert [item["number"] for item in json.loads(capsys.readouterr().out)["issues"]] == [1]
 
 
+@pytest.mark.parametrize(
+    "stdout", ["", '{"incomplete"', "{}", "null", "[1]", "[{}]", '[{"title":null}]', '[{"title":" "}]']
+)
+def test_duplicate_rejects_invalid_response(stdout, monkeypatch, capsys):
+    monkeypatch.setattr(
+        helper.subprocess,
+        "run",
+        lambda *a, **kw: subprocess.CompletedProcess(a[0], 0, stdout, ""),
+    )
+    helper.cmd_check_duplicate(argparse.Namespace(id="BUG-001"))
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "error"
+    assert result["found"] is False
+    assert result["issues"] == []
+
+
+def test_duplicate_accepts_empty_list(monkeypatch, capsys):
+    monkeypatch.setattr(
+        helper.subprocess,
+        "run",
+        lambda *a, **kw: subprocess.CompletedProcess(a[0], 0, "[]", ""),
+    )
+    helper.cmd_check_duplicate(argparse.Namespace(id="BUG-001"))
+    assert json.loads(capsys.readouterr().out) == {"status": "ok", "found": False, "issues": []}
+
+
 def test_update_replaces_placeholders_and_preserves_neighbors(repo):
     # Заполнители заменяются, соседняя задача и окончания строк сохраняются.
     path = repo / helper.REGISTRY_MAP["BUG"]

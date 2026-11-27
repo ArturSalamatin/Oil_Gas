@@ -68,7 +68,7 @@ Do not use Agent, Workflow or other forms of delegation except for the independe
 
 Reason: parallel delegation for literature searches and research tasks repeats context and consumes tokens. Perform those tasks sequentially in the main conversation.
 
-Exception – independent plan audit. After `/plan-*`, run `/audit-plan` rounds through a `plan-auditor` subagent in a clean context. Run rounds sequentially, one at a time, with at most three automatic rounds per planning invocation. Do not launch other or nested agents or parallel audit rounds. Adapt the agent launch to the available execution environment. The audit does not authorize `/implement`, commits or push.
+Exception – independent plan audit. After `/plan-task` or a compatible planning command, run `/audit-plan` rounds through a `plan-auditor` subagent in a clean context. Run rounds sequentially, one at a time, with at most three automatic rounds per planning invocation. Do not launch other or nested agents or parallel audit rounds. Adapt the agent launch to the available execution environment. The audit does not authorize `/implement`, commits or push.
 
 ## Token Economy
 
@@ -151,7 +151,7 @@ Use a `\label{}` **label** – `Ур. (eq:<метка>) <файл>.tex` in a doc
 
 When changing a formula in `.tex`, update the corresponding function.
 
-The correspondence table is maintained in `/plan-feature` plans (section «Связь формула → код»).
+The correspondence table is maintained in FEAT plans from `/plan-task` (section «Связь формула → код»).
 
 ## numerical_solver (PDE Solver)
 
@@ -266,10 +266,11 @@ The vault registry is the source of truth for tasks. Read `.agents/project/vault
 |---|---|
 | `/draft <описание>` | Register a task locally in vault and preserve its discussion context without a GitHub issue |
 | `/issue <ID>` | Publish a registered task as a GitHub issue and update vault |
-| `/plan-fix <BUG-NNN>` | Bug fix plan: reproduction, cause, steps, tests |
-| `/plan-improve <DEBT-NNN>` | Refactoring / migration / improvement plan |
-| `/plan-feature <FEAT-NNN>` | Feature plan: formulas from .tex, module, dependencies, tests |
-| `/plan-validate <VAL-NNN>` | Verification plan: reference, scenario, tolerance, metrics |
+| `/plan-task <ID or issue number>` | Plan a published BUG, DEBT, FEAT or VAL task using its profile, then run the independent audit |
+| `/plan-fix <BUG-NNN>` | Compatibility entry for the BUG profile of `/plan-task` |
+| `/plan-improve <DEBT-NNN>` | Compatibility entry for the DEBT profile of `/plan-task` |
+| `/plan-feature <FEAT-NNN>` | Compatibility entry for the FEAT profile of `/plan-task` |
+| `/plan-validate <VAL-NNN>` | Compatibility entry for the VAL profile of `/plan-task` |
 | `/audit-plan <ID>` | Audit a plan along 7 dimensions before /implement |
 | `/implement <ID>` | Implement a plan in a worktree: commit materials to base → baseline → code + tests → checks → vault |
 | `/merge <ID>` | Merge upon «мерж»: push task branch → `--no-ff` into base → check result → remove worktree (branch remains) → «влит» in vault → push base → close issue |
@@ -281,8 +282,8 @@ This sequence is mandatory. Do not skip steps or jump ahead.
 
 0. **`/draft <описание>`** – register the task in the vault registry and preserve its context locally. Do not proceed to `/issue` without a registry entry.
 1. **`/issue <ID>`** – create the GitHub issue from the registered task. Free text alone does not initiate publication.
-2. **`/plan-*`** – detailed plan (`/plan-feature`, `/plan-fix`, `/plan-improve`, `/plan-validate`).
-3. **`/audit-plan`** – audit the plan before implementation.
+2. **`/plan-task <ID or issue number>`** – detailed plan for the published task. Compatibility entries `/plan-feature`, `/plan-fix`, `/plan-improve`, and `/plan-validate` select the corresponding profile.
+3. **`/audit-plan`** – the planning skill hands off the saved plan for audit. A direct call can check a saved plan. Implementation requires a valid audit report for the current file bytes.
 4. **`/implement`** – implement according to the plan.
 5. **`/run`** – run and check.
 6. **`/merge <ID>`** – upon the user's word «мерж»: push task branch, merge into base, remove worktree, push base, close issue.

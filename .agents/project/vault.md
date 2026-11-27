@@ -16,7 +16,7 @@ vault/
 │   ├── debugging/                  # Code bug investigations
 │   ├── validation/                 # Verification cases (VAL-* results)
 │   └── numerics/                   # Numerical notes (ODE stiffness, frozen PVT, ...)
-├── plans/                          # Detailed plans from /plan-* commands
+├── plans/                          # Detailed plans from /plan-task
 ├── roadmap/                        # Task registries (BUG/DEBT/FEAT/VAL)
 │   ├── известные баги и технический долг.md
 │   ├── планируемые фичи.md         # FEAT-001..008 – implementation roadmap
@@ -56,7 +56,7 @@ Each task is **first registered** locally with `/draft` in the vault registry, w
 - **FEAT:** description, formulas (references to equations in `.tex`), module
 - **VAL:** reference, scenario, metric
 
-Fields **GitHub:**, **Ветка:**, **План:** are filled later by the corresponding commands (`/issue`, `/plan-*`).
+Fields **GitHub:**, **Ветка:**, **План:** are filled later by the corresponding commands (`/issue`, `/plan-task`).
 
 Numbering is continuous within each prefix. BUG and DEBT share a file but are numbered independently.
 

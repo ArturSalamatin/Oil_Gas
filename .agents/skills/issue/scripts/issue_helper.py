@@ -16,7 +16,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -121,9 +120,28 @@ def cmd_check_duplicate(args: argparse.Namespace) -> None:
         return
 
     try:
-        issues: list[dict[str, Any]] = json.loads(proc.stdout) if proc.stdout.strip() else []
+        issues = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        issues = []
+        issues = None
+
+    if not isinstance(issues, list) or any(
+        not isinstance(issue, dict)
+        or not isinstance(issue.get("title"), str)
+        or not issue["title"].strip()
+        for issue in issues
+    ):
+        print(
+            json.dumps(
+                {
+                    "status": "error",
+                    "message": "Некорректный список issue в ответе gh.",
+                    "found": False,
+                    "issues": [],
+                },
+                ensure_ascii=False,
+            )
+        )
+        return
 
     title_id = re.compile(rf"^{re.escape(task_id)}(?=[:\s]|$)", re.IGNORECASE)
     matching = [iss for iss in issues if title_id.match(iss.get("title", ""))]
